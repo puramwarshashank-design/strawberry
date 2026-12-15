@@ -5,6 +5,7 @@ import { History, Mic, MicOff, Send, Settings2, Square, X } from 'lucide-react';
 import { authHeaders, synthesizeSpeech, transcribeAudio } from '../lib/api';
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { NeuralOrb } from '../lib/neuralOrb';
+import { StrawberryCore } from '../lib/strawberryCore';
 import { StrawberryTour, VOICE } from '../components/StrawberryTour';
 import { OrbParams, demoFrame, resolveOrbState, splitStatusFrames, type Effort, type OrbEvent, type OrbState } from '../lib/orbStates';
 
@@ -60,7 +61,7 @@ type Settings = {
   sensitivity: number; // 1 (noisy room) .. 5 (quiet room)
   pauseMs: number; // silence that ends your sentence
   bargeIn: boolean; // talking while Strawberry speaks interrupts it
-  orb: 'neural' | 'classic'; // neural = v3 particle orb (WebGL), classic = filament web
+  orb: 'strawberry' | 'neural' | 'classic'; // strawberry = drawn strawberry, neural = particle orb (WebGL), classic = filament web
 };
 
 const DEFAULTS: Settings = {
@@ -79,7 +80,7 @@ const DEFAULTS: Settings = {
   sensitivity: 3,
   pauseMs: 1600,
   bargeIn: true,
-  orb: 'neural',
+  orb: 'strawberry',
 };
 
 const LOCAL_MODEL = 'qwen3.5:2b';
@@ -122,10 +123,10 @@ async function isOwnerVoice(ring: Ring, from: number, to: number): Promise<boole
 function loadSettings(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem('strawberry.settings') || '{}');
-    // Strawberry -> Strawberry: move old saved settings onto Strawberry's voice and colour once.
-    if (saved.strawberry !== 2) Object.assign(saved, { strawberry: 2, engine: 'strawberry', accent: 'strawberry' });
+    // Move older saved settings onto Strawberry's voice, colour and strawberry core once.
+    if (saved.strawberry !== 3) Object.assign(saved, { strawberry: 3, engine: 'strawberry', accent: 'strawberry', orb: 'strawberry' });
     // An older build saved the humanoid as an orb style; it is a separate look now.
-    if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
+    if (saved.orb !== 'strawberry' && saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
     return { ...DEFAULTS, ...saved };
   } catch {
     return DEFAULTS;
@@ -1010,9 +1011,10 @@ export function StrawberryPage() {
     const canvas = canvasRef.current!;
     // The v3 neural orb needs WebGL2; without it (or if chosen in Settings) the classic web is drawn.
     const orb = settingsRef.current.orb === 'neural' ? NeuralOrb.create(canvas) : null;
+    const berry = settingsRef.current.orb === 'strawberry' ? new StrawberryCore() : null;
     const g = orb ? null : canvas.getContext('2d');
     const buf = new Float32Array(1024);
-    const mesh = orb ? null : makeMesh();
+    const mesh = orb || berry ? null : makeMesh();
     const orbParams = new OrbParams();
     const orbDemo = new URLSearchParams(window.location.search).has('orbdemo'); // tour of every state
     let orbState: OrbState = 'idle';
@@ -1090,6 +1092,25 @@ export function StrawberryPage() {
           sinceWake: tour ? tour.sinceWake : (t - o.wakeAt) / 1000,
           sinceDone: tour ? tour.sinceDone : (t - o.doneAt) / 1000,
           accent: ACCENTS[settingsRef.current.accent].c,
+        });
+        return;
+      }
+      if (berry && g && lookRef.current !== 'humanoid') {
+        const o = orbRef.current;
+        const tour = orbDemo ? demoFrame(t / 1000) : null;
+        const state = tour?.state ?? resolveOrbState({ phase: p, effort: o.effort, tools: o.tools, wakeAt: o.wakeAt, doneAt: o.doneAt, errorAt: o.errorAt, now: t });
+        if (state !== orbState) {
+          orbState = state;
+          orbSince = t;
+        }
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        berry.draw(g, size, {
+          t: t / 1000,
+          state,
+          stateAge: (t - orbSince) / 1000,
+          amp: tour ? tour.amp : p === 'speaking' ? lvl : 0,
+          listen: tour ? tour.listen : p === 'listening' ? lvl : 0,
+          glow: ACCENTS[settingsRef.current.accent].c,
         });
         return;
       }
@@ -1327,7 +1348,7 @@ export function StrawberryPage() {
             <label>
               Look
               <select value={look} onChange={(e) => setLook(e.target.value as Look)}>
-                <option value="orb">Orb</option>
+                <option value="orb">Strawberry</option>
                 <option value="humanoid">Humanoid (Sentinel hologram, full screen)</option>
               </select>
             </label>
@@ -1335,6 +1356,7 @@ export function StrawberryPage() {
             <label>
               Core
               <select value={settings.orb} onChange={(e) => update({ orb: e.target.value as Settings['orb'] })}>
+                <option value="strawberry">Strawberry (reacts to every state)</option>
                 <option value="neural">Neural orb (red dust cloud, reacts to every state)</option>
                 <option value="classic">Classic web (lighter, no WebGL)</option>
               </select>
