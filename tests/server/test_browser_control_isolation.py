@@ -182,6 +182,7 @@ def test_strawberry_brain_default_wiring_includes_optional_modules(monkeypatch) 
     """Default configuration retains desktop_control and bugbounty."""
     from strawberry.server import strawberry_brain
 
+    monkeypatch.setattr(strawberry_brain, "_WINDOWS", True)
     monkeypatch.delenv("STRAWBERRY_DISABLE_DESKTOP_CONTROL", raising=False)
     monkeypatch.delenv("STRAWBERRY_DISABLE_BUGBOUNTY", raising=False)
 
@@ -201,8 +202,9 @@ def test_strawberry_brain_default_wiring_includes_optional_modules(monkeypatch) 
 
 def test_browser_devtools_presses_real_f12_when_desktop_control_on(monkeypatch) -> None:
     """Default: a real F12 in the Strawberry Edge (keeps the page), no relaunch."""
-    from strawberry.server import browser_control
+    from strawberry.server import browser_control, strawberry_brain
 
+    monkeypatch.setattr(strawberry_brain, "_WINDOWS", True)
     monkeypatch.setattr(browser_control, "_last_f12", 0.0)
     monkeypatch.delenv("STRAWBERRY_DISABLE_DESKTOP_CONTROL", raising=False)
     pressed: list[str] = []
@@ -222,3 +224,14 @@ def test_browser_devtools_presses_real_f12_when_desktop_control_on(monkeypatch) 
     assert result.startswith("Pressed F12")
     assert pressed == ["f12"]
     fake_worker._page.assert_called_once_with()  # brought to front, not relaunched
+
+
+def test_desktop_control_is_off_outside_windows(monkeypatch) -> None:
+    """Clicking in other apps uses Windows UI Automation, so a Mac never loads it."""
+    from strawberry.server import strawberry_brain
+
+    monkeypatch.setattr(strawberry_brain, "_WINDOWS", False)
+    monkeypatch.delenv("STRAWBERRY_DISABLE_DESKTOP_CONTROL", raising=False)
+    assert not strawberry_brain.desktop_control_enabled()
+    module_names = {m.__name__ for m in strawberry_brain._modules()}
+    assert "strawberry.server.desktop_control" not in module_names

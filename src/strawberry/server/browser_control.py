@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import queue
 import re
+import sys
 import threading
+from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlparse
 
@@ -162,7 +164,7 @@ class _Worker:
             PROFILE_DIR.mkdir(parents=True, exist_ok=True)
             self._ctx = self._pw.chromium.launch_persistent_context(
                 str(PROFILE_DIR),
-                channel="msedge",
+                channel=_channel(),
                 headless=False,
                 no_viewport=True,
                 # Keep Edge's sandbox ON (Playwright disables it by default):
@@ -209,6 +211,13 @@ def _w() -> _Worker:
         if _worker is None:
             _worker = _Worker()
         return _worker
+
+
+def _channel() -> str:
+    """Edge on Windows; on a Mac without Edge, Google Chrome."""
+    if sys.platform == "win32" or Path("/Applications/Microsoft Edge.app").exists():
+        return "msedge"
+    return "chrome"
 
 
 def _strawberry_edge_hwnd() -> int | None:
