@@ -38,6 +38,7 @@ import httpx
 import tomllib
 
 from strawberry.core.paths import get_config_dir
+from strawberry.server import macos
 from strawberry.server.strawberry_safety import _lock, db, looks_secret
 
 logger = logging.getLogger(__name__)
@@ -447,6 +448,8 @@ _VK = {
 
 
 def _tap(vk: int, times: int = 1) -> None:
+    if macos.IS_MAC:
+        return
     for _ in range(times):
         ctypes.windll.user32.keybd_event(vk, 0, 0, 0)
         ctypes.windll.user32.keybd_event(vk, 0, 2, 0)
@@ -549,6 +552,8 @@ def _show(p: Path) -> str:
 
 
 def _clipboard() -> str:
+    if macos.IS_MAC:
+        return macos.clipboard()
     r = subprocess.run(
         [
             "powershell",
@@ -563,6 +568,13 @@ def _clipboard() -> str:
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     return (r.stdout or "").strip()
+
+
+def _open(path: str) -> None:
+    if macos.IS_MAC:
+        macos.open_path(path)
+    else:
+        os.startfile(path)  # noqa: S606 -- callers pass only user-chosen files
 
 
 # -- dispatcher ------------------------------------------------------------------------
@@ -715,6 +727,12 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
 
     if name == "media_control":
         action = str(args.get("action", "")).lower().replace(" ", "_").replace("-", "_")
+        if macos.IS_MAC:
+            if action == "set_volume":
+                level = max(0, min(int(args.get("level") or 0), 100))
+                macos.set_volume(level)
+                return f"Volume set to {level}%."
+            return macos.media(action)
         if action == "set_volume":
             level = max(0, min(int(args.get("level") or 0), 100))
             _tap(_VK["volume_down"], 50)  # to 0, then up in 2% steps
@@ -730,6 +748,12 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
 
     if name == "set_brightness":
         level = max(0, min(int(args.get("level") or 0), 100))
+        if macos.IS_MAC:
+            return (
+                f"Brightness set to about {level}%."
+                if macos.set_brightness(level)
+                else "I need Accessibility permission (or `brew install brightness`) to change brightness."
+            )
         r = subprocess.run(
             [
                 "powershell",
@@ -798,7 +822,7 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
                 "action": "open_file",
                 "args": {"path": str(p)},
             }
-        os.startfile(str(p))  # noqa: S606 -- a non-executable file the user searched for
+        _open(str(p))  # a non-executable file the user searched for
         return f"Opened {p.name}."
 
     if name == "read_clipboard":
@@ -808,6 +832,9 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
         return _untrusted("the clipboard", text or "(the clipboard has no text)")
 
     if name == "lock_pc":
+        if macos.IS_MAC:
+            macos.lock()
+            return "Mac locked."
         ctypes.windll.user32.LockWorkStation()
         return "PC locked."
 
@@ -832,7 +859,7 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
 def execute(action: str, args: dict[str, Any]) -> str:
     """Run an action the user approved."""
     if action == "open_file":
-        os.startfile(args["path"])  # noqa: S606 -- approved by the user
+        _open(args["path"])  # approved by the user
         return f"Opened {Path(args['path']).name}."
     if action == "move_file":
         src = Path(args["path"])
@@ -841,6 +868,13 @@ def execute(action: str, args: dict[str, Any]) -> str:
             return f"{dest.name} already exists in {args['to']}; I didn't overwrite it."
         shutil.move(str(src), str(dest))
         return f"Moved {src.name} to {args['to']}."
+    if action == "power" and macos.IS_MAC:
+        macos.power(args["action"])
+        return (
+            "Going to sleep."
+            if args["action"] == "sleep"
+            else f"Okay, {args['action']} now."
+        )
     if action == "power":
         cmd = {
             "sleep": ["rundll32.exe", "powrprof.dll,SetSuspendState", "0,1,0"],

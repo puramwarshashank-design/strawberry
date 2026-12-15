@@ -77,7 +77,7 @@ Everything listens on `127.0.0.1` only. Nothing is reachable from your network.
 
 | | |
 |---|---|
-| OS | Windows 10/11 for the desktop orb and PC control. The server, CLI and HUD also run on macOS/Linux. |
+| OS | Windows 10/11 or macOS 13+ for the desktop app and PC control ([Mac setup](docs/getting-started/macos.md)). The server, CLI and HUD also run on Linux. |
 | Python | 3.11 – 3.13 |
 | [uv](https://docs.astral.sh/uv/getting-started/installation/) | Python package manager |
 | [Node.js](https://nodejs.org) 22+ | HUD frontend + OmniRoute |

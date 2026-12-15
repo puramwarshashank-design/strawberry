@@ -1,5 +1,5 @@
-"""Strawberry PC control (Windows): open/close apps, system status, temp cleanup,
-startup apps.
+"""Strawberry PC control (Windows and macOS): open/close apps, system status, temp
+cleanup, startup apps. The Mac versions live in macos.py.
 
 Safety model (OWASP LLM06 "excessive agency"): read-only and low-risk actions
 run directly. Anything that closes, deletes or changes settings is only
@@ -20,6 +20,8 @@ from typing import Any
 from urllib.parse import quote_plus, urlparse
 
 import psutil
+
+from strawberry.server import macos
 
 TOOLS = [
     {
@@ -183,10 +185,12 @@ def _match_processes(name: str) -> list[psutil.Process]:
     want = name.lower().strip().removesuffix(".exe")
     exe_targets = {k for k, v in _NAMES.items() if want in v.lower() or want == k}
     exe_targets.add(_ALIASES.get(want, want))
+    exe_targets.add(macos.ALIASES.get(want, want).lower())
+    protected = _PROTECTED | macos.PROTECTED
     procs = []
     for p in psutil.process_iter(["name", "username"]):
         exe = (p.info["name"] or "").lower().removesuffix(".exe")
-        if exe in _PROTECTED or not p.info.get("username"):
+        if exe in protected or not p.info.get("username"):
             continue
         if exe in exe_targets or (len(want) >= 4 and want in exe):
             procs.append(p)
@@ -208,6 +212,8 @@ def _dir_size(path: Path, older_than: float) -> tuple[int, int]:
 
 
 def _temp_dirs() -> list[Path]:
+    if macos.IS_MAC:
+        return [d for d in macos.temp_dirs() if d.exists()]
     dirs = [Path(os.environ.get("TEMP", "")), Path(r"C:\Windows\Temp")]
     return [d for d in dict.fromkeys(dirs) if str(d) and d.exists()]
 
@@ -220,6 +226,12 @@ _APPROVED = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved
 
 
 def _startup_entries() -> list[dict[str, Any]]:
+    if macos.IS_MAC:
+        r = macos.osascript(
+            'tell application "System Events" to get the name of every login item'
+        )
+        names = [n.strip() for n in r.stdout.split(",") if n.strip()]
+        return [{"name": n, "enabled": True, "scope": "login item"} for n in names]
     import winreg
 
     out = []
@@ -258,6 +270,13 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
     if name == "open_app":
         target = str(args.get("name", "")).strip()
         key = target.lower()
+        if macos.IS_MAC:
+            opened = macos.open_app(target)
+            return (
+                f"Opened {opened}."
+                if opened
+                else f"I couldn't find an app called {target} in Applications."
+            )
         if key in _ALIASES:
             os.startfile(_ALIASES[key])  # noqa: S606 -- fixed allow-list target
             return f"Opened {target}."
@@ -292,7 +311,7 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
         }
 
     if name == "system_status":
-        disk = shutil.disk_usage("C:\\")
+        disk = shutil.disk_usage(os.path.abspath(os.sep))
         mem = psutil.virtual_memory()
         # ponytail: rank by memory only; timing CPU per process took ~10 s on
         # this laptop. Overall CPU % is still reported.
@@ -353,6 +372,8 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
         )
         if hit is None:
             return f"No startup app matches {target}."
+        if macos.IS_MAC:
+            return "On a Mac, turn login items on or off in System Settings > General > Login Items."
         if hit["scope"] == "HKLM":
             return f"{hit['name']} is set for all users; changing it needs administrator rights, so use Task Manager > Startup apps."
         verb = "enable" if enable else "disable"

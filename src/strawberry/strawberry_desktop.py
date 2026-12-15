@@ -25,6 +25,7 @@ import logging
 import os
 import queue
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -50,6 +51,8 @@ SR = 16000
 CHUNK = 1280  # 80 ms, openWakeWord's frame size
 NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+IS_WIN = sys.platform == "win32"
+IS_MAC = sys.platform == "darwin"
 
 log = logging.getLogger("strawberry.desktop")
 
@@ -171,7 +174,11 @@ def ensure_services() -> None:
     global API, HUD, HUD_PORT
     out = open(HOME_DIR / "desktop-services.log", "ab")  # noqa: SIM115 -- lives as long as the children
     if not _port_open(20128):
-        omni = Path(os.environ.get("APPDATA", "")) / "npm" / "omniroute.cmd"
+        omni = (
+            Path(os.environ.get("APPDATA", "")) / "npm" / "omniroute.cmd"
+            if IS_WIN
+            else shutil.which("omniroute") or "omniroute"
+        )
         log.info("Starting OmniRoute")
         _CHILDREN.append(
             subprocess.Popen(
@@ -198,7 +205,7 @@ def ensure_services() -> None:
         _CHILDREN.append(
             subprocess.Popen(
                 [
-                    str(ROOT / ".venv" / "Scripts" / "strawberry.exe"),
+                    str(_venv_bin("strawberry")),
                     "gui",
                     "--no-browser",
                     "--api-port",
@@ -232,7 +239,18 @@ def stop_services() -> None:
             pass
 
 
+def _venv_bin(name: str) -> Path:
+    if IS_WIN:
+        return ROOT / ".venv" / "Scripts" / f"{name}.exe"
+    return ROOT / ".venv" / "bin" / name
+
+
 def set_autostart(on: bool) -> None:
+    if not IS_WIN:
+        from strawberry.server import macos
+
+        macos.set_login_item(on, str(_venv_bin("python")))
+        return
     import winreg
 
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
@@ -253,6 +271,10 @@ def set_autostart(on: bool) -> None:
 
 
 def autostart_on() -> bool:
+    if not IS_WIN:
+        from strawberry.server import macos
+
+        return macos.login_item_on()
     import winreg
 
     try:
@@ -309,6 +331,7 @@ class Mouth:
         self.last_spoke = 0.0
         self.said: collections.deque = collections.deque(maxlen=8)  # (time, sentence)
         self._sapi = None
+        self._say: subprocess.Popen | None = None  # macOS `say`
         from strawberry import strawberry_voice
 
         strawberry_voice.warm()  # so the first reply isn't held up by scipy's import
@@ -328,6 +351,8 @@ class Mouth:
 
         self.gen += 1
         sd.stop()
+        if self._say is not None and self._say.poll() is None:
+            self._say.terminate()
         if self._sapi is not None:
             try:
                 self._sapi.Speak("", 3)  # SVSFlagsAsync | SVSFPurgeBeforeSpeak
@@ -348,6 +373,13 @@ class Mouth:
         return strawberry_voice.synth(text, self.s.get("voice") or None)
 
     def _local(self, text: str, gen: int) -> None:
+        if IS_MAC:  # the built-in offline voice
+            self._say = subprocess.Popen(["say", text])  # noqa: S603,S607 -- fixed binary, no shell
+            while gen == self.gen and self._say.poll() is None:
+                time.sleep(0.1)
+            if self._say.poll() is None:
+                self._say.terminate()
+            return
         import comtypes.client
 
         if self._sapi is None:
@@ -373,10 +405,12 @@ class Mouth:
             self.ready.put((gen, text, audio))
 
     def _loop(self) -> None:
-        import comtypes
         import sounddevice as sd
 
-        comtypes.CoInitialize()
+        if IS_WIN:
+            import comtypes
+
+            comtypes.CoInitialize()
         while True:
             gen, text, audio = self.ready.get()
             if gen != self.gen:
@@ -708,6 +742,18 @@ EDGE = next(
     ),
     None,
 )
+# On a Mac, open the HUD as a Chrome or Edge app window when one is installed.
+MAC_APP_BROWSER = next(
+    (
+        p
+        for p in (
+            Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+            Path("/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"),
+        )
+        if p.is_file()
+    ),
+    None,
+)
 
 
 def open_hud() -> None:
@@ -730,6 +776,10 @@ def open_hud() -> None:
                 [str(EDGE), f"--app={url}", "--window-size=1280,820"],  # nosemgrep
                 creationflags=NOWIN,
             )
+        elif IS_MAC and MAC_APP_BROWSER:
+            subprocess.Popen(  # nosemgrep -- fixed path, arg list, no shell
+                [str(MAC_APP_BROWSER), f"--app={url}", "--window-size=1280,820"]
+            )
         else:
             webbrowser.open(url)
 
@@ -737,7 +787,7 @@ def open_hud() -> None:
 
 
 def orb_frames(state: str, size: int):
-    """The floating orb: loops rendered from the HUD's v3 neural orb (scripts/make_widget_orb.py)."""
+    """The floating strawberry: loops rendered from the HUD's strawberry core (frontend/src/lib/strawberryCore.ts)."""
     from PIL import Image, ImageOps, ImageSequence
 
     look = {"follow": "hearing", "starting": "idle", "paused": "idle"}.get(state, state)
@@ -758,7 +808,7 @@ def orb_frames(state: str, size: int):
 
 
 class Widget:
-    """Small always-on-top orb: dim when idle, bright while you talk to Strawberry. Click = open Strawberry, drag = move."""
+    """Small always-on-top strawberry: dim when idle, bright while you talk to Strawberry. Click = open Strawberry, drag = move."""
 
     KEY = "#010203"  # this colour is see-through on Windows
     ALPHA = {
@@ -778,16 +828,22 @@ class Widget:
         import tkinter as tk
 
         self.app = app
-        self.SIZE = round(
-            96 * ctypes.windll.user32.GetDpiForSystem() / 96
-        )  # same look at any display scale
+        if IS_WIN:  # same look at any display scale (macOS scales Tk points itself)
+            self.SIZE = round(96 * ctypes.windll.user32.GetDpiForSystem() / 96)
+        if IS_MAC:
+            self.KEY = "systemTransparent"
         self.root = tk.Tk()
         self.root.withdraw()
         self.win = tk.Toplevel(self.root)
         self.win.overrideredirect(True)
-        self.win.attributes(
-            "-topmost", True, "-transparentcolor", self.KEY, "-alpha", 0.4
-        )
+        if IS_WIN:
+            self.win.attributes(
+                "-topmost", True, "-transparentcolor", self.KEY, "-alpha", 0.4
+            )
+        else:
+            self.win.attributes("-topmost", True, "-alpha", 0.4)
+            if IS_MAC:
+                self.win.attributes("-transparent", True)
         self.win.configure(bg=self.KEY)
         self.LABEL_H = round(self.SIZE * 0.3)
         self.canvas = tk.Canvas(
@@ -800,8 +856,12 @@ class Widget:
         )
         self.canvas.pack()
         self.img = self.canvas.create_image(0, 0, anchor="nw")
-        # "STRAWBERRY" under the orb — shadow first for legibility on any wallpaper.
-        font = ("Segoe UI", max(10, round(self.SIZE * 0.16)), "bold")
+        # "STRAWBERRY" under the strawberry — shadow first for legibility on any wallpaper.
+        font = (
+            "Segoe UI" if IS_WIN else "Helvetica Neue",
+            max(10, round(self.SIZE * 0.16)),
+            "bold",
+        )
         ty = self.SIZE + self.LABEL_H // 2
         self.canvas.create_text(
             self.SIZE // 2 + 1, ty + 1, text="STRAWBERRY", fill="#1a0202", font=font
@@ -812,8 +872,11 @@ class Widget:
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
         x, y = app.s.get("widget_pos") or (sw - self.SIZE - 24, sh - self.SIZE - 90)
         # keep it on screen, counting every monitor (the virtual desktop)
-        m = ctypes.windll.user32.GetSystemMetrics
-        vx, vy, vw, vh = m(76), m(77), m(78), m(79)
+        if IS_WIN:
+            m = ctypes.windll.user32.GetSystemMetrics
+            vx, vy, vw, vh = m(76), m(77), m(78), m(79)
+        else:
+            vx, vy, vw, vh = 0, 0, sw, sh
         x, y = (
             min(max(vx, x), vx + vw - self.SIZE),
             min(max(vy, y), vy + vh - self.SIZE),
@@ -849,6 +912,9 @@ class Widget:
             ("<B1-Motion>", self._drag),
             ("<ButtonRelease-1>", self._up),
             ("<Button-3>", lambda e: self.menu.tk_popup(e.x_root, e.y_root)),
+            # macOS: right click is Button-2, or Control-click
+            ("<Button-2>", lambda e: self.menu.tk_popup(e.x_root, e.y_root)),
+            ("<Control-Button-1>", lambda e: self.menu.tk_popup(e.x_root, e.y_root)),
         ):
             self.canvas.bind(ev, fn)
         self._frame()
@@ -1026,7 +1092,7 @@ class StrawberryApp:
             ),
             Item("Microphone", pystray.Menu(*mics)),
             Item(
-                "Start with Windows",
+                "Start with Windows" if IS_WIN else "Open at login",
                 lambda *_: set_autostart(not autostart_on()),
                 checked=lambda _i: autostart_on(),
             ),
@@ -1097,6 +1163,24 @@ def watchdog() -> None:
         time.sleep(3)
 
 
+_LOCK = None  # held open for the life of the process (macOS / Linux single instance)
+
+
+def _already_running() -> bool:
+    global _LOCK
+    if IS_WIN:
+        ctypes.windll.kernel32.CreateMutexW(None, False, "Local\\StrawberryDesktop")
+        return ctypes.windll.kernel32.GetLastError() == 183  # ERROR_ALREADY_EXISTS
+    import fcntl
+
+    _LOCK = open(HOME_DIR / "desktop.lock", "w")  # noqa: SIM115 -- must stay open
+    try:
+        fcntl.flock(_LOCK, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return True
+    return False
+
+
 def main() -> None:
     HOME_DIR.mkdir(exist_ok=True)
     logging.basicConfig(
@@ -1109,16 +1193,16 @@ def main() -> None:
         watchdog()
         return
     # One copy only (a second one would answer every question twice).
-    ctypes.windll.kernel32.CreateMutexW(None, False, "Local\\StrawberryDesktop")
-    if ctypes.windll.kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
+    if _already_running():
         if "--open" in sys.argv:  # already running: the shortcut just opens the window
             open_hud()
             time.sleep(3)
         return
-    try:  # draw the orb at real pixels (sharp) instead of letting Windows stretch it
-        ctypes.windll.shcore.SetProcessDpiAwareness(2)
-    except Exception:
-        pass
+    if IS_WIN:
+        try:  # draw the widget at real pixels (sharp) instead of letting Windows stretch it
+            ctypes.windll.shcore.SetProcessDpiAwareness(2)
+        except Exception:
+            pass
     load_env()
     if "--open" in sys.argv:
         open_hud()
