@@ -6,9 +6,9 @@ import time
 
 import pytest
 
-from ultron.core.types import StepType, Trace, TraceStep
-from ultron.traces.analyzer import StepTypeStats, TraceAnalyzer
-from ultron.traces.store import TraceStore
+from strawberry.core.types import StepType, Trace, TraceStep
+from strawberry.traces.analyzer import StepTypeStats, TraceAnalyzer
+from strawberry.traces.store import TraceStore
 
 
 def _make_trace(steps: list[TraceStep]) -> Trace:

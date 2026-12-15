@@ -6,12 +6,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ultron.agents._stubs import AgentResult
-from ultron.agents.native_openhands import NativeOpenHandsAgent
-from ultron.agents.native_react import NativeReActAgent
-from ultron.agents.orchestrator import OrchestratorAgent
-from ultron.agents.simple import SimpleAgent
-from ultron.core.events import EventBus, EventType
+from strawberry.agents._stubs import AgentResult
+from strawberry.agents.native_openhands import NativeOpenHandsAgent
+from strawberry.agents.native_react import NativeReActAgent
+from strawberry.agents.orchestrator import OrchestratorAgent
+from strawberry.agents.simple import SimpleAgent
+from strawberry.core.events import EventBus, EventType
 
 # ---------------------------------------------------------------------------
 # Helpers

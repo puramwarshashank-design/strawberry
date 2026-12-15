@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from ultron.core.events import EventBus, EventType
-from ultron.core.types import ToolResult
-from ultron.learning.intelligence.orchestrator.environment import (
+from strawberry.core.events import EventBus, EventType
+from strawberry.core.types import ToolResult
+from strawberry.learning.intelligence.orchestrator.environment import (
     OrchestratorEnvironment,
 )
-from ultron.learning.intelligence.orchestrator.types import OrchestratorAction
-from ultron.tools._stubs import BaseTool, ToolSpec
+from strawberry.learning.intelligence.orchestrator.types import OrchestratorAction
+from strawberry.tools._stubs import BaseTool, ToolSpec
 
 # -- Mock tool ---------------------------------------------------------------
 

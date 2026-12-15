@@ -9,15 +9,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ultron.core.events import EventBus, EventType
-from ultron.core.types import Message, Role, TelemetryRecord
-from ultron.telemetry.aggregator import TelemetryAggregator
-from ultron.telemetry.instrumented_engine import (
+from strawberry.core.events import EventBus, EventType
+from strawberry.core.types import Message, Role, TelemetryRecord
+from strawberry.telemetry.aggregator import TelemetryAggregator
+from strawberry.telemetry.instrumented_engine import (
     InstrumentedEngine,
     _compute_itl_stats,
     _percentile,
 )
-from ultron.telemetry.store import TelemetryStore
+from strawberry.telemetry.store import TelemetryStore
 
 # ---------------------------------------------------------------------------
 # Helpers

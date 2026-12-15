@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from ultron.sandbox.wasm_runner import WasmResult, WasmRunner, create_sandbox_runner
+from strawberry.sandbox.wasm_runner import WasmResult, WasmRunner, create_sandbox_runner
 
 
 class TestWasmRunner:

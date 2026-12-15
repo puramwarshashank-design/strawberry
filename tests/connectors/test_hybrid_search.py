@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from ultron.connectors.hybrid_search import HybridSearch
-from ultron.connectors.store import KnowledgeStore
+from strawberry.connectors.hybrid_search import HybridSearch
+from strawberry.connectors.store import KnowledgeStore
 
 
 def _store_doc(

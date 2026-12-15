@@ -69,10 +69,10 @@ def test_download_aliases_copy_the_verified_versioned_files(tmp_path):
     assert result.returncode == 0, result.stderr
     uploads = dict(json.loads(line) for line in log.read_text().splitlines())
     assert uploads == {
-        "Ultron_universal.dmg": "Ultron_1.0.5_universal.dmg",
-        "Ultron_x64-setup.exe": "Ultron_1.0.5_x64-setup.exe",
-        "Ultron_arm64-setup.exe": "Ultron_1.0.5_arm64-setup.exe",
-        "Ultron_amd64.deb": "Ultron_1.0.5_amd64.deb",
-        "Ultron_x86_64.rpm": "Ultron-1.0.5-1.x86_64.rpm",
-        "Ultron_amd64.AppImage": "Ultron_1.0.5_amd64.AppImage",
+        "Strawberry_universal.dmg": "Strawberry_1.0.5_universal.dmg",
+        "Strawberry_x64-setup.exe": "Strawberry_1.0.5_x64-setup.exe",
+        "Strawberry_arm64-setup.exe": "Strawberry_1.0.5_arm64-setup.exe",
+        "Strawberry_amd64.deb": "Strawberry_1.0.5_amd64.deb",
+        "Strawberry_x86_64.rpm": "Strawberry-1.0.5-1.x86_64.rpm",
+        "Strawberry_amd64.AppImage": "Strawberry_1.0.5_amd64.AppImage",
     }

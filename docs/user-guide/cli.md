@@ -1,21 +1,21 @@
 # CLI Reference
 
-Ultron provides a command-line interface through the `ultron` command. Built on [Click](https://click.palletsprojects.com/), it offers subcommands for querying models, managing memory, running benchmarks, and serving an OpenAI-compatible API.
+Strawberry provides a command-line interface through the `strawberry` command. Built on [Click](https://click.palletsprojects.com/), it offers subcommands for querying models, managing memory, running benchmarks, and serving an OpenAI-compatible API.
 
 ## Global Options
 
 ```bash
-ultron --version   # Print the Ultron version
-ultron --help      # Show top-level help with all subcommands
+strawberry --version   # Print the Strawberry version
+strawberry --help      # Show top-level help with all subcommands
 ```
 
-## `ultron init`
+## `strawberry init`
 
 Detect local hardware (CPU, GPU, RAM) and generate a configuration file at `~/.openjarvis/config.toml`.
 
 ```bash
-ultron init           # Interactive — refuses to overwrite existing config
-ultron init --force   # Overwrite existing config without prompting
+strawberry init           # Interactive — refuses to overwrite existing config
+strawberry init --force   # Overwrite existing config without prompting
 ```
 
 | Option    | Description                                   |
@@ -45,12 +45,12 @@ Config written successfully.
 
 ---
 
-## `ultron ask`
+## `strawberry ask`
 
 Send a query to the inference engine (directly or through an agent) and print the response.
 
 ```bash
-ultron ask "What is the capital of France?"
+strawberry ask "What is the capital of France?"
 ```
 
 ### Options
@@ -74,21 +74,21 @@ ultron ask "What is the capital of France?"
 **Agent mode** is the default for text queries. When `--agent` is omitted, the CLI uses `agent.default_agent` from configuration, which defaults to `simple`. `SimpleAgent` makes a single inference call without a tool loop, while applying the configured system prompt and persona files (`SOUL.md`, `MEMORY.md`, and `USER.md`).
 
 ```bash
-ultron ask "Explain quantum computing"
+strawberry ask "Explain quantum computing"
 ```
 
 Use `--agent` to select an agent explicitly. Agents such as `orchestrator` can use tools and manage multi-turn interactions:
 
 ```bash
-ultron ask --agent orchestrator "What is 2+2?"
-ultron ask --agent orchestrator --tools calculator,think "Calculate sqrt(144) + 3^2"
-ultron ask --agent simple "Hello"
+strawberry ask --agent orchestrator "What is 2+2?"
+strawberry ask --agent orchestrator --tools calculator,think "Calculate sqrt(144) + 3^2"
+strawberry ask --agent simple "Hello"
 ```
 
 **Direct mode** sends the query straight to the inference engine with optional memory context, bypassing the agent's system prompt and persona handling. Pass an empty agent name to select it:
 
 ```bash
-ultron ask --agent "" "Explain quantum computing"
+strawberry ask --agent "" "Explain quantum computing"
 ```
 
 To make direct mode the default, set `default_agent = ""` in the `[agent]` section of `~/.openjarvis/config.toml`.
@@ -97,22 +97,22 @@ To make direct mode the default, set `default_agent = ""` in the `[agent]` secti
 
 ```bash
 # Basic query
-ultron ask "What is machine learning?"
+strawberry ask "What is machine learning?"
 
 # Specify a model
-ultron ask -m qwen3:8b "Summarize this concept"
+strawberry ask -m qwen3:8b "Summarize this concept"
 
 # Use the orchestrator agent with tools
-ultron ask --agent orchestrator --tools calculator "What is 15% of 340?"
+strawberry ask --agent orchestrator --tools calculator "What is 15% of 340?"
 
 # Get JSON output
-ultron ask --json "Hello"
+strawberry ask --json "Hello"
 
 # Disable memory context injection
-ultron ask --no-context "Tell me about Python"
+strawberry ask --no-context "Tell me about Python"
 
 # Set maximum token generation
-ultron ask --max-tokens 2048 "Write a detailed essay about AI"
+strawberry ask --max-tokens 2048 "Write a detailed essay about AI"
 ```
 
 ### Vision Input
@@ -123,13 +123,13 @@ the current screen with `-S`/`--screen`:
 
 ```bash
 # Ask about a local image
-ultron ask -i screenshot.png "What is shown in this image?"
+strawberry ask -i screenshot.png "What is shown in this image?"
 
 # Send multiple images (the flag is repeatable)
-ultron ask -i chart-a.png -i chart-b.png "Compare these two charts"
+strawberry ask -i chart-a.png -i chart-b.png "Compare these two charts"
 
 # Capture the current screen and ask about it
-ultron ask --screen "Summarize what's on my screen"
+strawberry ask --screen "Summarize what's on my screen"
 ```
 
 Vision runs in **direct mode** only. When `--agent` is omitted, image and screen
@@ -138,14 +138,14 @@ If you explicitly select an agent, the image is
 ignored and a note is printed — re-run with `--agent ""` to force direct mode.
 
 The Ollama context window can be tuned for large images or long prompts with
-the `ULTRON_NUM_CTX` environment variable (default `16384`):
+the `STRAWBERRY_NUM_CTX` environment variable (default `16384`):
 
 ```bash
-ULTRON_NUM_CTX=8192 ultron ask --screen "What's on my screen?"
+STRAWBERRY_NUM_CTX=8192 strawberry ask --screen "What's on my screen?"
 ```
 
 !!! note "Keep vision on-device"
-    Images are sensitive. Ultron prints a privacy warning before sending
+    Images are sensitive. Strawberry prints a privacy warning before sending
     an image to a non-local engine, so a screenshot never leaves your machine
     unnoticed. Use a local engine (e.g. `ollama` with `gemma3:4b`) to keep
     vision fully local.
@@ -183,16 +183,16 @@ When using `--json` in **agent mode**, the output includes:
 
 ---
 
-## `ultron model`
+## `strawberry model`
 
 Manage and inspect language models available on running engines.
 
-### `ultron model list`
+### `strawberry model list`
 
 List all models available from running inference engines, displayed as a Rich table with model parameters, context length, and VRAM requirements.
 
 ```bash
-ultron model list
+strawberry model list
 ```
 
 **Example output:**
@@ -207,12 +207,12 @@ ultron model list
 └─────────┴────────────────┴────────┴─────────┴──────┘
 ```
 
-### `ultron model info <model>`
+### `strawberry model info <model>`
 
 Show detailed information about a specific model.
 
 ```bash
-ultron model info qwen3:8b
+strawberry model info qwen3:8b
 ```
 
 **Example output:**
@@ -231,12 +231,12 @@ ultron model info qwen3:8b
 └───────────────────────────────────────────┘
 ```
 
-### `ultron model pull <model>`
+### `strawberry model pull <model>`
 
 Download a model via Ollama. Shows a progress bar during download.
 
 ```bash
-ultron model pull qwen3:8b
+strawberry model pull qwen3:8b
 ```
 
 !!! note
@@ -244,28 +244,28 @@ ultron model pull qwen3:8b
 
 ---
 
-## `ultron pearl`
+## `strawberry pearl`
 
-Access Pearl's native node, wallet, and RPC tools from the Ultron CLI.
+Access Pearl's native node, wallet, and RPC tools from the Strawberry CLI.
 
 ```bash
-ultron pearl doctor
-ultron pearl node -- <pearld args>
-ultron pearl wallet -- <oyster args>
-ultron pearl ctl -- <prlctl args>
-ultron pearl address
+strawberry pearl doctor
+strawberry pearl node -- <pearld args>
+strawberry pearl wallet -- <oyster args>
+strawberry pearl ctl -- <prlctl args>
+strawberry pearl address
 ```
 
-All Pearl wrapper commands use the `ultron pearl <command>` shape. The
+All Pearl wrapper commands use the `strawberry pearl <command>` shape. The
 pass-through commands map to Pearl's native binaries:
 
-| Ultron command | Pearl binary | Use |
+| Strawberry command | Pearl binary | Use |
 |--------------------|--------------|-----|
-| `ultron pearl doctor` | n/a | Check whether `pearld`, `oyster`, and `prlctl` are discoverable |
-| `ultron pearl node` | `pearld` | Run the Pearl full node |
-| `ultron pearl wallet` | `oyster` | Run the Oyster wallet daemon |
-| `ultron pearl ctl` | `prlctl` | Query Pearl node or wallet RPC |
-| `ultron pearl address` | `prlctl --wallet getnewaddress` | Generate a wallet address from Oyster |
+| `strawberry pearl doctor` | n/a | Check whether `pearld`, `oyster`, and `prlctl` are discoverable |
+| `strawberry pearl node` | `pearld` | Run the Pearl full node |
+| `strawberry pearl wallet` | `oyster` | Run the Oyster wallet daemon |
+| `strawberry pearl ctl` | `prlctl` | Query Pearl node or wallet RPC |
+| `strawberry pearl address` | `prlctl --wallet getnewaddress` | Generate a wallet address from Oyster |
 
 Use `PEARL_HOME=/path/to/pearl` or `--pearl-home /path/to/pearl` if Pearl's
 `bin/` directory is not on `PATH`. See the [Pearl CLI guide](pearl.md) for
@@ -273,19 +273,19 @@ examples.
 
 ---
 
-## `ultron memory`
+## `strawberry memory`
 
 Manage the document memory store for retrieval-augmented generation.
 
-### `ultron memory index <path>`
+### `strawberry memory index <path>`
 
 Index documents from a file or directory into the memory store.
 
 ```bash
-ultron memory index ./docs/
-ultron memory index ./notes.md
-ultron memory index ./data/ --chunk-size 256 --chunk-overlap 32
-ultron memory index ./docs/ --backend sqlite
+strawberry memory index ./docs/
+strawberry memory index ./notes.md
+strawberry memory index ./data/ --chunk-size 256 --chunk-overlap 32
+strawberry memory index ./docs/ --backend sqlite
 ```
 
 | Option                      | Type   | Default | Description                          |
@@ -296,14 +296,14 @@ ultron memory index ./docs/ --backend sqlite
 
 The ingestion pipeline supports text, markdown, code files, and PDF (with `pdfplumber` installed). Binary files and hidden directories are automatically skipped.
 
-### `ultron memory search <query>`
+### `strawberry memory search <query>`
 
 Search the memory store for relevant document chunks.
 
 ```bash
-ultron memory search "machine learning basics"
-ultron memory search -k 10 "neural networks"
-ultron memory search --backend faiss "embeddings"
+strawberry memory search "machine learning basics"
+strawberry memory search -k 10 "neural networks"
+strawberry memory search --backend faiss "embeddings"
 ```
 
 | Option             | Type   | Default | Description                          |
@@ -313,13 +313,13 @@ ultron memory search --backend faiss "embeddings"
 
 Results are displayed in a table with rank, score, source file, and a content preview.
 
-### `ultron memory stats`
+### `strawberry memory stats`
 
 Show memory store statistics including document count and database size.
 
 ```bash
-ultron memory stats
-ultron memory stats --backend sqlite
+strawberry memory stats
+strawberry memory stats --backend sqlite
 ```
 
 | Option             | Type   | Default | Description                          |
@@ -328,32 +328,32 @@ ultron memory stats --backend sqlite
 
 ---
 
-## `ultron telemetry`
+## `strawberry telemetry`
 
 Query and manage inference telemetry data stored in SQLite.
 
-### `ultron telemetry stats`
+### `strawberry telemetry stats`
 
 Show aggregated telemetry statistics including total calls, tokens, cost, and latency, broken down by model and engine.
 
 ```bash
-ultron telemetry stats
-ultron telemetry stats -n 5    # Show top 5 models
+strawberry telemetry stats
+strawberry telemetry stats -n 5    # Show top 5 models
 ```
 
 | Option          | Type | Default | Description                   |
 |-----------------|------|---------|-------------------------------|
 | `-n`, `--top`   | int  | `10`    | Number of top models to show  |
 
-### `ultron telemetry export`
+### `strawberry telemetry export`
 
 Export raw telemetry records in JSON or CSV format.
 
 ```bash
-ultron telemetry export                          # JSON to stdout
-ultron telemetry export --format csv             # CSV to stdout
-ultron telemetry export --format json -o data.json  # JSON to file
-ultron telemetry export -f csv -o metrics.csv    # CSV to file
+strawberry telemetry export                          # JSON to stdout
+strawberry telemetry export --format csv             # CSV to stdout
+strawberry telemetry export --format json -o data.json  # JSON to file
+strawberry telemetry export -f csv -o metrics.csv    # CSV to file
 ```
 
 | Option                | Type   | Default  | Description                     |
@@ -361,13 +361,13 @@ ultron telemetry export -f csv -o metrics.csv    # CSV to file
 | `-f`, `--format`      | choice | `json`   | Output format: `json` or `csv`  |
 | `-o`, `--output`      | path   | stdout   | Output file path                |
 
-### `ultron telemetry clear`
+### `strawberry telemetry clear`
 
 Delete all telemetry records from the database.
 
 ```bash
-ultron telemetry clear         # Interactive confirmation
-ultron telemetry clear --yes   # Skip confirmation
+strawberry telemetry clear         # Interactive confirmation
+strawberry telemetry clear --yes   # Skip confirmation
 ```
 
 | Option         | Type | Default | Description                   |
@@ -379,21 +379,21 @@ ultron telemetry clear --yes   # Skip confirmation
 
 ---
 
-## `ultron bench`
+## `strawberry bench`
 
 Run inference benchmarks against a running engine.
 
-### `ultron bench run`
+### `strawberry bench run`
 
 Execute benchmarks and report results.
 
 ```bash
-ultron bench run                               # Run all benchmarks, 10 samples
-ultron bench run -n 20                         # 20 samples per benchmark
-ultron bench run -b latency                    # Only the latency benchmark
-ultron bench run -b throughput -n 50 --json    # Throughput, 50 samples, JSON output
-ultron bench run -o results.jsonl              # Write JSONL results to file
-ultron bench run -m qwen3:8b -e ollama         # Specific model and engine
+strawberry bench run                               # Run all benchmarks, 10 samples
+strawberry bench run -n 20                         # 20 samples per benchmark
+strawberry bench run -b latency                    # Only the latency benchmark
+strawberry bench run -b throughput -n 50 --json    # Throughput, 50 samples, JSON output
+strawberry bench run -o results.jsonl              # Write JSONL results to file
+strawberry bench run -m qwen3:8b -e ollama         # Specific model and engine
 ```
 
 | Option                     | Type   | Default | Description                              |
@@ -412,25 +412,25 @@ Available benchmarks:
 
 ---
 
-## `ultron channel`
+## `strawberry channel`
 
 Manage messaging channels for multi-platform communication. Channels connect directly to platform APIs (Telegram, Discord, Slack, etc.) -- no gateway required.
 
-### `ultron channel list`
+### `strawberry channel list`
 
 List registered channel backends and their connection status.
 
 ```bash
-ultron channel list
+strawberry channel list
 ```
 
-### `ultron channel send`
+### `strawberry channel send`
 
 Send a message to a specific channel.
 
 ```bash
-ultron channel send slack "Hello from Ultron!"
-ultron channel send discord "Build complete"
+strawberry channel send slack "Hello from Strawberry!"
+strawberry channel send discord "Build complete"
 ```
 
 | Argument    | Type   | Description                          |
@@ -438,12 +438,12 @@ ultron channel send discord "Build complete"
 | `TARGET`    | string | Channel name to send to              |
 | `MESSAGE`   | string | Message content                      |
 
-### `ultron channel status`
+### `strawberry channel status`
 
 Show connection status for configured channels.
 
 ```bash
-ultron channel status
+strawberry channel status
 ```
 
 !!! note "Channel Dependencies"
@@ -451,16 +451,16 @@ ultron channel status
 
 ---
 
-## `ultron serve`
+## `strawberry serve`
 
 Start an OpenAI-compatible API server.
 
 ```bash
-ultron serve                                 # Default host/port from config
-ultron serve --port 8000                     # Custom port
-ultron serve --host 0.0.0.0 --port 9000      # Bind to all interfaces
-ultron serve --model qwen3:8b                # Specify default model
-ultron serve --agent orchestrator            # Route requests through an agent
+strawberry serve                                 # Default host/port from config
+strawberry serve --port 8000                     # Custom port
+strawberry serve --host 0.0.0.0 --port 9000      # Bind to all interfaces
+strawberry serve --model qwen3:8b                # Specify default model
+strawberry serve --agent orchestrator            # Route requests through an agent
 ```
 
 | Option                   | Type   | Default | Description                              |
@@ -512,10 +512,10 @@ When an agent is configured (e.g., `--agent orchestrator`), non-streaming reques
 
 LLM-guided spec search (the frontier-driven harness-learning subsystem)
 is exposed as a Python library only — there is currently no top-level
-`ultron` subcommand for it. Construct a `SpecSearchOrchestrator`
-directly from `ultron.learning.spec_search.orchestrator` and call
+`strawberry` subcommand for it. Construct a `SpecSearchOrchestrator`
+directly from `strawberry.learning.spec_search.orchestrator` and call
 `.run(trigger)` with a trigger from
-`ultron.learning.spec_search.triggers`. See
+`strawberry.learning.spec_search.triggers`. See
 [`docs/user-guide/llm-guided-spec-search.md`](llm-guided-spec-search.md)
 for the architecture and the building blocks
 (`splits.py`, external corpora, `external_adapter`).

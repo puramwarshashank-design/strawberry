@@ -1,10 +1,10 @@
-"""Tests for the ``ultron workflow`` CLI commands."""
+"""Tests for the ``strawberry workflow`` CLI commands."""
 
 from __future__ import annotations
 
 from click.testing import CliRunner
 
-from ultron.cli import cli
+from strawberry.cli import cli
 
 
 class TestWorkflowCmd:

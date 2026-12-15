@@ -9,9 +9,9 @@ import pytest
 import tomllib
 from click.testing import CliRunner
 
-from ultron.cli import _analytics_consent
-from ultron.cli.init_cmd import init
-from ultron.core.config import load_config
+from strawberry.cli import _analytics_consent
+from strawberry.cli.init_cmd import init
+from strawberry.core.config import load_config
 
 
 class TerminalInput(io.StringIO):

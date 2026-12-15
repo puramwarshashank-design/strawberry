@@ -293,14 +293,14 @@ export function SettingsPage() {
   const updateSettings = useAppStore((s) => s.updateSettings);
   const [avatar, setAvatar] = useState('orb');
   useEffect(() => {
-    fetch('/v1/ultron/presence', { headers: authHeaders() })
+    fetch('/v1/strawberry/presence', { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d?.look && setAvatar(d.look))
       .catch(() => {});
   }, []);
   const switchAvatar = (look: string) => {
     setAvatar(look);
-    fetch(`/v1/ultron/sentinel?on=${look === 'humanoid'}`, { method: 'POST', headers: authHeaders() }).catch(() => {});
+    fetch(`/v1/strawberry/sentinel?on=${look === 'humanoid'}`, { method: 'POST', headers: authHeaders() }).catch(() => {});
     showSaved();
   };
   const conversations = useAppStore((s) => s.conversations);
@@ -493,7 +493,7 @@ export function SettingsPage() {
         <div className="flex flex-col gap-4">
           {/* Appearance */}
           <Section title="Appearance">
-            <SettingRow label="Ultron's look" description="The orb, or the humanoid 3D hologram (Sentinel mode). Shown in the Ultron window. You can also just say “change to humanoid” or “back to the orb”.">
+            <SettingRow label="Strawberry's look" description="The orb, or the humanoid 3D hologram (Sentinel mode). Shown in the Strawberry window. You can also just say “change to humanoid” or “back to the orb”.">
               <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--color-bg-secondary)' }}>
                 {[['orb', 'Orb'], ['humanoid', 'Humanoid']].map(([value, label]) => (
                   <button
@@ -511,7 +511,7 @@ export function SettingsPage() {
                 ))}
               </div>
             </SettingRow>
-            <SettingRow label="Theme" description="Choose how Ultron looks">
+            <SettingRow label="Theme" description="Choose how Strawberry looks">
               <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--color-bg-secondary)' }}>
                 {themeOptions.map((opt) => {
                   const isActive = settings.theme === opt.value;
@@ -1010,7 +1010,7 @@ export function SettingsPage() {
           <Section title="About">
             <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
               <p className="mb-2">
-                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>Ultron</span> — Programming abstractions for on-device AI.
+                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>Strawberry</span> — Programming abstractions for on-device AI.
               </p>
               <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
                 Part of Intelligence Per Watt, a research initiative at Stanford SAIL.

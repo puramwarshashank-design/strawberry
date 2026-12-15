@@ -7,11 +7,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from strawberry.channels._stubs import ChannelStatus
+from strawberry.channels.signal_channel import SignalChannel
+from strawberry.core.events import EventBus, EventType
+from strawberry.core.registry import ChannelRegistry
 from tests.channels.channel_test_helpers import make_common_channel_tests
-from ultron.channels._stubs import ChannelStatus
-from ultron.channels.signal_channel import SignalChannel
-from ultron.core.events import EventBus, EventType
-from ultron.core.registry import ChannelRegistry
 
 
 @pytest.fixture(autouse=True)

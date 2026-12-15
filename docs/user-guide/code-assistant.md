@@ -8,9 +8,9 @@ An orchestrator agent with code execution, file I/O, and shell access. It can wr
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd OpenUltron
+cd Strawberry
 uv sync --extra dev
-ultron init --preset code-assistant --force
+strawberry init --preset code-assistant --force
 ```
 
 This writes a pre-configured `~/.openjarvis/config.toml` for the code assistant.
@@ -25,7 +25,7 @@ ollama pull qwen3.5:9b
 ### 3. Ask a coding question
 
 ```bash
-ultron ask "Write a Python script that reads a CSV file and prints the top 5 rows"
+strawberry ask "Write a Python script that reads a CSV file and prints the top 5 rows"
 ```
 
 The orchestrator agent will plan the approach, write the code, and can execute it if you approve.
@@ -34,22 +34,22 @@ The orchestrator agent will plan the approach, write the code, and can execute i
 
 ```bash
 # Ask a coding question (uses orchestrator agent by default with this config)
-ultron ask "Write a Python script that parses JSON from stdin"
+strawberry ask "Write a Python script that parses JSON from stdin"
 
 # Read and explain existing code
-ultron ask "Read main.py and explain the architecture"
+strawberry ask "Read main.py and explain the architecture"
 
 # Fix a bug
-ultron ask "Find and fix the bug in test_utils.py"
+strawberry ask "Find and fix the bug in test_utils.py"
 
 # Run tests
-ultron ask "Run the test suite and summarize any failures"
+strawberry ask "Run the test suite and summarize any failures"
 
 # Explicitly specify agent and tools
-ultron ask --agent orchestrator --tools code_interpreter "Calculate the first 20 Fibonacci numbers"
+strawberry ask --agent orchestrator --tools code_interpreter "Calculate the first 20 Fibonacci numbers"
 
 # Interactive chat for iterative coding
-ultron chat
+strawberry chat
 ```
 
 ## Configuration Reference
@@ -97,22 +97,22 @@ enabled = ["code_interpreter", "file_read", "file_write", "shell_exec", "web_sea
 
 ```bash
 # Write a new script
-ultron ask "Write a Python script that converts YAML to JSON"
+strawberry ask "Write a Python script that converts YAML to JSON"
 
 # Explain existing code
-ultron ask "Read src/ultron/core/events.py and explain the EventBus pattern"
+strawberry ask "Read src/strawberry/core/events.py and explain the EventBus pattern"
 
 # Debug a failing test
-ultron ask "Run pytest tests/test_memory.py -v and fix any failures"
+strawberry ask "Run pytest tests/test_memory.py -v and fix any failures"
 
 # Refactor code
-ultron ask "Read utils.py and refactor the parse_config function to use dataclasses"
+strawberry ask "Read utils.py and refactor the parse_config function to use dataclasses"
 
 # Generate tests
-ultron ask "Read src/ultron/tools/calculator.py and write unit tests for it"
+strawberry ask "Read src/strawberry/tools/calculator.py and write unit tests for it"
 
 # Shell tasks
-ultron ask "Find all Python files larger than 100KB in this repo"
+strawberry ask "Find all Python files larger than 100KB in this repo"
 ```
 
 ## Safety Notes
@@ -121,8 +121,8 @@ The `shell_exec` and `code_interpreter` tools execute real commands on your mach
 
 - **shell_exec** runs commands in your current user context. It can read, write, and delete files. Avoid running the agent on directories containing sensitive data without reviewing tool calls.
 - **code_interpreter** executes Python code. It has access to your Python environment and installed packages.
-- The agent asks for confirmation before executing potentially destructive commands when running in interactive mode (`ultron chat`).
-- For stronger isolation, use the sandboxed agent: `ultron ask --agent sandboxed --tools code_interpreter "..."`, which runs inside a Docker/Podman container.
+- The agent asks for confirmation before executing potentially destructive commands when running in interactive mode (`strawberry chat`).
+- For stronger isolation, use the sandboxed agent: `strawberry ask --agent sandboxed --tools code_interpreter "..."`, which runs inside a Docker/Podman container.
 
 ## Troubleshooting
 
@@ -130,7 +130,7 @@ The `shell_exec` and `code_interpreter` tools execute real commands on your mach
 
 **Agent loops without progress** -- Increase `max_turns` if the task is complex, or use a larger model (`qwen3.5:35b`). The 9b model handles most single-file tasks; multi-file refactoring benefits from more parameters.
 
-**Shell command fails** -- The `shell_exec` tool runs commands relative to where you launched `ultron`. Use `cd /path && command` in your prompt if needed, or run `ultron` from the project directory.
+**Shell command fails** -- The `shell_exec` tool runs commands relative to where you launched `strawberry`. Use `cd /path && command` in your prompt if needed, or run `strawberry` from the project directory.
 
 **Web search not working** -- Install with `uv sync --extra tools-search` and set `TAVILY_API_KEY`.
 

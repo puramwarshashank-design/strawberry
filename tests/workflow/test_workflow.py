@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from ultron.core.events import EventBus, EventType
-from ultron.workflow.builder import WorkflowBuilder
-from ultron.workflow.engine import WorkflowEngine
-from ultron.workflow.graph import WorkflowGraph
-from ultron.workflow.types import NodeType, WorkflowEdge, WorkflowNode
+from strawberry.core.events import EventBus, EventType
+from strawberry.workflow.builder import WorkflowBuilder
+from strawberry.workflow.engine import WorkflowEngine
+from strawberry.workflow.graph import WorkflowGraph
+from strawberry.workflow.types import NodeType, WorkflowEdge, WorkflowNode
 
 
 class TestWorkflowGraph:

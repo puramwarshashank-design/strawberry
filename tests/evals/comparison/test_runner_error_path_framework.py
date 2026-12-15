@@ -12,10 +12,10 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from ultron.evals.core.dataset import DatasetProvider
-from ultron.evals.core.runner import EvalRunner
-from ultron.evals.core.scorer import Scorer
-from ultron.evals.core.types import EvalRecord, RunConfig
+from strawberry.evals.core.dataset import DatasetProvider
+from strawberry.evals.core.runner import EvalRunner
+from strawberry.evals.core.scorer import Scorer
+from strawberry.evals.core.types import EvalRecord, RunConfig
 
 
 class _FailingBackend:

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from ultron.core.types import ToolResult
-from ultron.skills.executor import SkillExecutor
-from ultron.skills.tool_adapter import SkillTool
-from ultron.skills.types import SkillManifest, SkillStep
-from ultron.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from strawberry.core.types import ToolResult
+from strawberry.skills.executor import SkillExecutor
+from strawberry.skills.tool_adapter import SkillTool
+from strawberry.skills.types import SkillManifest, SkillStep
+from strawberry.tools._stubs import BaseTool, ToolExecutor, ToolSpec
 
 
 class _EchoTool(BaseTool):

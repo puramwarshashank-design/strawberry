@@ -7,11 +7,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ultron.agents._stubs import AgentResult
-from ultron.agents.deep_research import DeepResearchAgent
-from ultron.connectors.store import KnowledgeStore
-from ultron.core.registry import AgentRegistry
-from ultron.tools.knowledge_search import KnowledgeSearchTool
+from strawberry.agents._stubs import AgentResult
+from strawberry.agents.deep_research import DeepResearchAgent
+from strawberry.connectors.store import KnowledgeStore
+from strawberry.core.registry import AgentRegistry
+from strawberry.tools.knowledge_search import KnowledgeSearchTool
 
 # ---------------------------------------------------------------------------
 # Fixtures

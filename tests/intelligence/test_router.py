@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from ultron.core.registry import ModelRegistry
-from ultron.core.types import ModelSpec
-from ultron.learning._stubs import RoutingContext
-from ultron.learning.routing.router import (
+from strawberry.core.registry import ModelRegistry
+from strawberry.core.types import ModelSpec
+from strawberry.learning._stubs import RoutingContext
+from strawberry.learning.routing.router import (
     HeuristicRouter,
     build_routing_context,
 )

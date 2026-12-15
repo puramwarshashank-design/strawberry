@@ -11,11 +11,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from strawberry.channels._stubs import ChannelStatus
+from strawberry.channels.discord_channel import DiscordChannel
+from strawberry.core.events import EventBus, EventType
+from strawberry.core.registry import ChannelRegistry
 from tests.channels.channel_test_helpers import make_common_channel_tests
-from ultron.channels._stubs import ChannelStatus
-from ultron.channels.discord_channel import DiscordChannel
-from ultron.core.events import EventBus, EventType
-from ultron.core.registry import ChannelRegistry
 
 
 @pytest.fixture(autouse=True)
@@ -257,7 +257,7 @@ class TestDisconnectStopsRealListener:
         with (
             patch.dict(sys.modules, {"discord": discord}),
             patch(
-                "ultron.channels.discord_channel.asyncio.new_event_loop",
+                "strawberry.channels.discord_channel.asyncio.new_event_loop",
                 side_effect=make_event_loop,
             ),
         ):
@@ -336,7 +336,7 @@ class TestDisconnectStopsRealListener:
         with (
             patch.dict(sys.modules, {"discord": discord}),
             patch(
-                "ultron.channels.discord_channel.asyncio.new_event_loop",
+                "strawberry.channels.discord_channel.asyncio.new_event_loop",
                 side_effect=make_event_loop,
             ),
         ):
@@ -379,22 +379,22 @@ class TestDisconnectStopsRealListener:
 
 class TestWireChannelEndToEnd:
     """Regression for #515/#516 — the full inbound→reply path through
-    UltronSystem.wire_channel must call the real Discord REST API with the
+    StrawberrySystem.wire_channel must call the real Discord REST API with the
     numeric channel id (not "discord") and a message_reference equal to the
     inbound message id (not the channel id).
     """
 
     def test_reply_hits_real_channel_id_and_message_reference(self, tmp_path):
-        from ultron.channels._stubs import ChannelMessage
-        from ultron.core.config import UltronConfig
-        from ultron.core.events import EventBus
-        from ultron.system import UltronSystem
+        from strawberry.channels._stubs import ChannelMessage
+        from strawberry.core.config import StrawberryConfig
+        from strawberry.core.events import EventBus
+        from strawberry.system import StrawberrySystem
 
-        config = UltronConfig()
+        config = StrawberryConfig()
         config.sessions.db_path = str(tmp_path / "sessions.db")
         from unittest.mock import MagicMock as _MM
 
-        system = UltronSystem(
+        system = StrawberrySystem(
             config=config,
             bus=EventBus(record_history=False),
             engine=_MM(),

@@ -1,16 +1,16 @@
-# Contributing to Ultron
+# Contributing to Strawberry
 
-Thank you for your interest in contributing to Ultron! This guide covers everything you need to know — from why to contribute, to how to submit your first pull request.
+Thank you for your interest in contributing to Strawberry! This guide covers everything you need to know — from why to contribute, to how to submit your first pull request.
 
 ---
 
 ## Why Contribute?
 
-Contributing to Ultron isn't just about code — it's about building the future of on-device AI together. Here's what you get:
+Contributing to Strawberry isn't just about code — it's about building the future of on-device AI together. Here's what you get:
 
 ### Paper Acknowledgment
 
-All contributors with merged pull requests will be acknowledged as contributors on the Ultron paper release.
+All contributors with merged pull requests will be acknowledged as contributors on the Strawberry paper release.
 
 ### Path to Maintainership
 
@@ -78,7 +78,7 @@ To avoid wasted effort, note that PRs in these categories are unlikely to be mer
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd OpenUltron
+cd Strawberry
 uv sync --extra dev
 ```
 
@@ -168,7 +168,7 @@ Keep the first line under 72 characters. Reference relevant issues (e.g., `fixes
 
 ## Contribution Areas
 
-Ultron is built on five composable primitives. Here's where you can contribute:
+Strawberry is built on five composable primitives. Here's where you can contribute:
 
 | Area | What to Build | Guide |
 |---|---|---|

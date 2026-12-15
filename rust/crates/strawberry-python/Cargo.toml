@@ -1,0 +1,32 @@
+[package]
+name = "openjarvis-python"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "openjarvis_rust"
+crate-type = ["cdylib"]
+
+[dependencies]
+openjarvis-core = { path = "../strawberry-core" }
+openjarvis-engine = { path = "../strawberry-engine" }
+openjarvis-security = { path = "../strawberry-security" }
+openjarvis-tools = { path = "../strawberry-tools" }
+openjarvis-agents = { path = "../strawberry-agents" }
+openjarvis-traces = { path = "../strawberry-traces" }
+openjarvis-telemetry = { path = "../strawberry-telemetry" }
+openjarvis-learning = { path = "../strawberry-learning" }
+openjarvis-mcp = { path = "../strawberry-mcp" }
+openjarvis-sessions = { path = "../strawberry-sessions" }
+openjarvis-workflow = { path = "../strawberry-workflow" }
+openjarvis-skills = { path = "../strawberry-skills" }
+openjarvis-recipes = { path = "../strawberry-recipes" }
+openjarvis-templates = { path = "../strawberry-templates" }
+openjarvis-a2a = { path = "../strawberry-a2a" }
+openjarvis-scheduler = { path = "../strawberry-scheduler" }
+pyo3 = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+once_cell = { workspace = true }
+parking_lot = { workspace = true }

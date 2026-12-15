@@ -1,6 +1,6 @@
 """Tests for speech configuration."""
 
-from ultron.core.config import SpeechConfig, UltronConfig
+from strawberry.core.config import SpeechConfig, StrawberryConfig
 
 
 def test_speech_config_defaults():
@@ -12,15 +12,15 @@ def test_speech_config_defaults():
     assert cfg.compute_type == "float16"
 
 
-def test_ultron_config_has_speech():
-    cfg = UltronConfig()
+def test_strawberry_config_has_speech():
+    cfg = StrawberryConfig()
     assert hasattr(cfg, "speech")
     assert isinstance(cfg.speech, SpeechConfig)
     assert cfg.speech.backend == "auto"
 
 
-def test_ultron_system_has_speech_backend():
-    """UltronSystem has a speech_backend attribute."""
-    from ultron.system import UltronSystem
+def test_strawberry_system_has_speech_backend():
+    """StrawberrySystem has a speech_backend attribute."""
+    from strawberry.system import StrawberrySystem
 
-    assert "speech_backend" in UltronSystem.__dataclass_fields__
+    assert "speech_backend" in StrawberrySystem.__dataclass_fields__

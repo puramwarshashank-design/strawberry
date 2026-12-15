@@ -1,10 +1,10 @@
-"""Tests for ultron.connectors.embeddings.default_embedder."""
+"""Tests for strawberry.connectors.embeddings.default_embedder."""
 
 from __future__ import annotations
 
 import pytest
 
-from ultron.connectors import embeddings
+from strawberry.connectors import embeddings
 
 
 def test_default_embedder_returns_instance_when_available(

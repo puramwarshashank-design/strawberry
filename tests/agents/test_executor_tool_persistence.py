@@ -6,11 +6,11 @@ import json
 
 import pytest
 
-from ultron.agents._stubs import AgentResult
-from ultron.agents.executor import AgentExecutor, _tool_calls_for_storage
-from ultron.agents.manager import AgentManager
-from ultron.core.events import EventBus
-from ultron.core.types import ToolResult
+from strawberry.agents._stubs import AgentResult
+from strawberry.agents.executor import AgentExecutor, _tool_calls_for_storage
+from strawberry.agents.manager import AgentManager
+from strawberry.core.events import EventBus
+from strawberry.core.types import ToolResult
 
 
 def test_tool_results_are_serialized_for_managed_messages() -> None:

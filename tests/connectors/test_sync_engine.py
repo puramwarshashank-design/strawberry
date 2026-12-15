@@ -10,10 +10,10 @@ from typing import Iterator, List, Optional
 
 import pytest
 
-from ultron.connectors._stubs import BaseConnector, Document, SyncStatus
-from ultron.connectors.pipeline import IngestionPipeline
-from ultron.connectors.store import KnowledgeStore
-from ultron.connectors.sync_engine import SyncEngine
+from strawberry.connectors._stubs import BaseConnector, Document, SyncStatus
+from strawberry.connectors.pipeline import IngestionPipeline
+from strawberry.connectors.store import KnowledgeStore
+from strawberry.connectors.sync_engine import SyncEngine
 
 # ---------------------------------------------------------------------------
 # StubConnector test helper

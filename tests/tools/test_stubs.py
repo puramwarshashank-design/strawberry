@@ -6,13 +6,13 @@ import json
 
 import pytest
 
-from ultron.core.events import EventBus, EventType
-from ultron.core.types import ToolCall, ToolResult
-from ultron.security.audit import AuditLogger
-from ultron.security.capabilities import DEFAULT_TOOL_CAPABILITIES
-from ultron.security.types import ThreatLevel
-from ultron.tools._stubs import BaseTool, ToolExecutor, ToolSpec
-from ultron.tools.code_interpreter import CodeInterpreterTool
+from strawberry.core.events import EventBus, EventType
+from strawberry.core.types import ToolCall, ToolResult
+from strawberry.security.audit import AuditLogger
+from strawberry.security.capabilities import DEFAULT_TOOL_CAPABILITIES
+from strawberry.security.types import ThreatLevel
+from strawberry.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from strawberry.tools.code_interpreter import CodeInterpreterTool
 
 # ---------------------------------------------------------------------------
 # Helpers

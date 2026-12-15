@@ -6,10 +6,10 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from ultron.channels._stubs import ChannelStatus
-from ultron.channels.webhook import WebhookChannel
-from ultron.core.events import EventBus, EventType
-from ultron.core.registry import ChannelRegistry
+from strawberry.channels._stubs import ChannelStatus
+from strawberry.channels.webhook import WebhookChannel
+from strawberry.core.events import EventBus, EventType
+from strawberry.core.registry import ChannelRegistry
 
 
 @pytest.fixture(autouse=True)

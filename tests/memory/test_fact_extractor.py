@@ -1,8 +1,8 @@
-"""Tests for the LLM-backed fact extractor (ultron.memory.extractor)."""
+"""Tests for the LLM-backed fact extractor (strawberry.memory.extractor)."""
 
 from __future__ import annotations
 
-from ultron.memory.extractor import FactExtractor
+from strawberry.memory.extractor import FactExtractor
 
 
 class FakeEngine:

@@ -29,7 +29,7 @@ model. **You don't need to install uv or any other prerequisite first.**
     intermittent TLS issues ([#337](https://github.com/codeWithNitish01/OpenUltron/issues/337)).
     The `codeWithNitish01.github.io` URL above is the canonical one.
 
-About 3 minutes on a typical broadband connection. Type `ultron` to start chatting.
+About 3 minutes on a typical broadband connection. Type `strawberry` to start chatting.
 
 Before sending any installation analytics, the Bash installer displays a
 dedicated optional-sharing prompt: **Press Enter or Y to consent, or N to
@@ -41,14 +41,14 @@ cancelled input leaves sharing off. See [Telemetry](../telemetry.md) for details
 | Phase | Step | Where |
 |---|---|---|
 | Foreground | Install `uv` (Python package manager) | `~/.cargo/bin/` or `~/.local/bin/` |
-| Foreground | Clone Ultron repo | `~/.openjarvis/src/` |
+| Foreground | Clone Strawberry repo | `~/.openjarvis/src/` |
 | Foreground | Create Python 3.11 venv | `~/.openjarvis/.venv/` |
 | Foreground | `uv pip install -e .` (editable install) | venv |
 | Foreground | Install Ollama | system default |
 | Foreground | Start `ollama serve` | systemd-user / launchd / nohup |
 | Foreground | Pull `qwen3.5:2b` (~1.5 GB) | Ollama's model store |
 | Foreground | Write `config.toml` (auto-detected hardware + engine + model) | `~/.openjarvis/config.toml` |
-| Foreground | Symlink `ultron` and `ultron-uninstall` | `~/.local/bin/` |
+| Foreground | Symlink `strawberry` and `strawberry-uninstall` | `~/.local/bin/` |
 | Foreground | Add `~/.local/bin` to PATH if missing (with on-screen notice) | `~/.bashrc` or `~/.zshrc` |
 | Background | Install Rust toolchain via rustup | `~/.cargo/` |
 | Background | Build the maturin extension (memory + security features) | venv |
@@ -67,7 +67,7 @@ Re-running the curl line is safe. The installer reads `~/.openjarvis/.state/inst
 
 ## Cloud quick-path
 
-If any of these env vars are set when you install or run `ultron init`, the installer/init proposes cloud as the default and writes the matching provider into `config.toml`:
+If any of these env vars are set when you install or run `strawberry init`, the installer/init proposes cloud as the default and writes the matching provider into `config.toml`:
 
 - `OPENROUTER_API_KEY`
 - `ANTHROPIC_API_KEY`
@@ -96,29 +96,29 @@ Local-first remains the default when no key is in env. Precedence is OpenRouter 
 ## Uninstall
 
 ```bash
-ultron-uninstall
+strawberry-uninstall
 ```
 
-Removes `~/.openjarvis/`, `~/.local/bin/ultron`, and `~/.local/bin/ultron-uninstall`. Leaves Ollama, uv, and the Rust toolchain in place (they may be used by other tools); the script prints removal hints.
+Removes `~/.openjarvis/`, `~/.local/bin/strawberry`, and `~/.local/bin/strawberry-uninstall`. Leaves Ollama, uv, and the Rust toolchain in place (they may be used by other tools); the script prints removal hints.
 
 ## Updating
 
 ```bash
-ultron self-update
+strawberry self-update
 ```
 
 Fetches release-tag history, pulls the latest source with a fast-forward-only
-update, and rebuilds Ultron in the Python environment that launched Ultron.
+update, and rebuilds Strawberry in the Python environment that launched Strawberry.
 Previously installed extras are preserved. Older shallow installs are repaired
-automatically so `ultron --version` reports a version derived from release tags.
+automatically so `strawberry --version` reports a version derived from release tags.
 
-Use `ultron self-update --check` to preview the update plan, or `--yes` to skip
+Use `strawberry self-update --check` to preview the update plan, or `--yes` to skip
 the confirmation prompt. If Git reports a conflict or diverged branch, resolve
 it before retrying; self-update does not reset local changes.
 
 ## Troubleshooting
 
-### "command not found: ultron"
+### "command not found: strawberry"
 
 `~/.local/bin` isn't on your PATH. Run `source ~/.bashrc` (or `~/.zshrc`) or open a new terminal.
 
@@ -127,7 +127,7 @@ it before retrying; self-update does not reset local changes.
 Rust extension hasn't finished building yet (or failed). Check status:
 
 ```bash
-ultron doctor
+strawberry doctor
 ```
 
 Manually retry:
@@ -141,7 +141,7 @@ Manually retry:
 Check status and retry:
 
 ```bash
-ultron doctor
+strawberry doctor
 ~/.openjarvis/.scripts/pull-model.sh qwen3.5:9b
 ```
 

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from ultron.core.types import ToolResult
-from ultron.tools._stubs import (
+from strawberry.core.types import ToolResult
+from strawberry.tools._stubs import (
     BaseTool,
     ToolSpec,
     build_tool_descriptions,

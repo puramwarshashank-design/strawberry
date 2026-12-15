@@ -9,13 +9,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ultron.mcp.client import MCPClient
-from ultron.mcp.protocol import MCPError, MCPResponse
-from ultron.mcp.server import MCPServer
-from ultron.mcp.transport import InProcessTransport
-from ultron.tools._stubs import ToolSpec
-from ultron.tools.calculator import CalculatorTool
-from ultron.tools.think import ThinkTool
+from strawberry.mcp.client import MCPClient
+from strawberry.mcp.protocol import MCPError, MCPResponse
+from strawberry.mcp.server import MCPServer
+from strawberry.mcp.transport import InProcessTransport
+from strawberry.tools._stubs import ToolSpec
+from strawberry.tools.calculator import CalculatorTool
+from strawberry.tools.think import ThinkTool
 
 
 @pytest.fixture

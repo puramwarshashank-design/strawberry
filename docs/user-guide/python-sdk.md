@@ -7,22 +7,22 @@ search:
 
 # Python SDK
 
-The Ultron Python SDK provides a high-level interface for interacting with local inference engines, managing memory, and running agent workflows. The primary entry point is the `Ultron` class.
+The Strawberry Python SDK provides a high-level interface for interacting with local inference engines, managing memory, and running agent workflows. The primary entry point is the `Strawberry` class.
 
 ## Installation
 
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
-cd OpenUltron
+cd Strawberry
 uv sync
 ```
 
 ## Quick Start
 
 ```python
-from ultron import Ultron
+from strawberry import Strawberry
 
-j = Ultron()
+j = Strawberry()
 response = j.ask("What is the capital of France?")
 print(response)
 j.close()
@@ -30,14 +30,14 @@ j.close()
 
 ---
 
-## Ultron Class
+## Strawberry Class
 
 ### Constructor
 
 ```python
-Ultron(
+Strawberry(
     *,
-    config: UltronConfig | None = None,
+    config: StrawberryConfig | None = None,
     config_path: str | None = None,
     engine_key: str | None = None,
     model: str | None = None,
@@ -46,7 +46,7 @@ Ultron(
 
 | Parameter     | Type             | Default | Description                                                    |
 |---------------|------------------|---------|----------------------------------------------------------------|
-| `config`      | `UltronConfig`   | `None`  | Provide a pre-built configuration object                       |
+| `config`      | `StrawberryConfig`   | `None`  | Provide a pre-built configuration object                       |
 | `config_path` | `str`            | `None`  | Path to a TOML configuration file                              |
 | `engine_key`  | `str`            | `None`  | Override the engine backend (`"ollama"`, `"vllm"`, etc.)       |
 | `model`       | `str`            | `None`  | Override the default model (e.g., `"qwen3:8b"`)               |
@@ -57,24 +57,24 @@ If no `config` or `config_path` is provided, the SDK loads configuration from th
 
 ```python
 # Default configuration — auto-detects engine
-j = Ultron()
+j = Strawberry()
 
 # Override the model
-j = Ultron(model="qwen3:8b")
+j = Strawberry(model="qwen3:8b")
 
 # Override the engine
-j = Ultron(engine_key="ollama")
+j = Strawberry(engine_key="ollama")
 
 # Load from a specific config file
-j = Ultron(config_path="/path/to/config.toml")
+j = Strawberry(config_path="/path/to/config.toml")
 ```
 
 ### Properties
 
 | Property  | Type           | Description                       |
 |-----------|----------------|-----------------------------------|
-| `config`  | `UltronConfig` | The active configuration object   |
-| `version` | `str`          | The Ultron version string     |
+| `config`  | `StrawberryConfig` | The active configuration object   |
+| `version` | `str`          | The Strawberry version string     |
 | `memory`  | `MemoryHandle` | Proxy for memory operations       |
 
 ---
@@ -218,7 +218,7 @@ Available tools: `calculator`, `think`, `retrieval`, `llm`, `file_read`
 
 ## MemoryHandle
 
-The `Ultron.memory` attribute provides a `MemoryHandle` for document indexing, search, and statistics. The memory backend is lazily initialized on first use.
+The `Strawberry.memory` attribute provides a `MemoryHandle` for document indexing, search, and statistics. The memory backend is lazily initialized on first use.
 
 ### `index()`
 
@@ -326,17 +326,17 @@ print(engines)  # ["ollama", "vllm", "llamacpp", ...]
 
 ### `close()`
 
-Release all resources held by the `Ultron` instance, including the memory backend, telemetry store, and engine connection.
+Release all resources held by the `Strawberry` instance, including the memory backend, telemetry store, and engine connection.
 
 ```python
 j.close()
 ```
 
 !!! tip "Context Manager Pattern"
-    While `Ultron` does not implement `__enter__`/`__exit__` directly, you should always call `close()` when done to free database connections and other resources:
+    While `Strawberry` does not implement `__enter__`/`__exit__` directly, you should always call `close()` when done to free database connections and other resources:
 
     ```python
-    j = Ultron()
+    j = Strawberry()
     try:
         response = j.ask("Hello")
         print(response)
@@ -349,10 +349,10 @@ j.close()
 ## Complete Example
 
 ```python
-from ultron import Ultron
+from strawberry import Strawberry
 
 # Initialize with auto-detected engine
-j = Ultron(model="qwen3:8b")
+j = Strawberry(model="qwen3:8b")
 
 # Index documents for context-augmented responses
 result = j.memory.index("./docs/")

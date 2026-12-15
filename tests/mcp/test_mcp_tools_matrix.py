@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from ultron.mcp.client import MCPClient
-from ultron.mcp.server import MCPServer
-from ultron.mcp.transport import InProcessTransport
-from ultron.tools.calculator import CalculatorTool
-from ultron.tools.think import ThinkTool
+from strawberry.mcp.client import MCPClient
+from strawberry.mcp.server import MCPServer
+from strawberry.mcp.transport import InProcessTransport
+from strawberry.tools.calculator import CalculatorTool
+from strawberry.tools.think import ThinkTool
 
 # Tool configs: (tool_class, call_arguments, expected_substring)
 _TOOL_CONFIGS = {
